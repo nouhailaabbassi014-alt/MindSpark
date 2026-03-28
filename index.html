@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MindSpark — Topics & Questions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1c1c28;
+      --border: rgba(255,255,255,0.06);
+      --accent: #e8ff47;
+      --accent-q: #47c8ff;
+      --accent2: #ff6b47;
+      --text: #f0f0f5;
+      --muted: #6b6b80;
+      --card-glow: rgba(232,255,71,0.08);
+      --card-glow-q: rgba(71,200,255,0.08);
+      --mode-color: var(--accent);
+    }
+    body.mode-question { --mode-color: var(--accent-q); }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 200px; pointer-events: none; z-index: 0; opacity: 0.6;
+    }
+    .ambient { position: fixed; border-radius: 50%; filter: blur(130px); pointer-events: none; z-index: 0; }
+    .ambient-1 { width: 560px; height: 560px; background: rgba(232,255,71,0.04); top: -160px; right: -120px; }
+    .ambient-2 { width: 420px; height: 420px; background: rgba(71,200,255,0.03); bottom: -120px; left: -120px; }
+
+    .page { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 56px 24px 120px; }
+
+    header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 44px; flex-wrap: wrap; gap: 16px; }
+    .logo-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .logo { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 9vw, 92px); line-height: 0.88; letter-spacing: 0.03em; color: var(--text); }
+    .logo span { color: var(--mode-color); transition: color 0.4s; }
+    .logo-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.18em; text-transform: uppercase; }
+    .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .tagline { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; text-align: right; line-height: 1.6; max-width: 200px; }
+    .pool-count { font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 0.1em; color: var(--muted); }
+    .pool-count span { color: var(--mode-color); transition: color 0.4s; }
+
+    /* MODE TOGGLE */
+    .mode-row { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 100px; padding: 4px; width: fit-content; margin-bottom: 32px; position: relative; }
+    .mode-btn { font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; padding: 10px 28px; border-radius: 100px; border: none; background: transparent; color: var(--muted); cursor: pointer; position: relative; z-index: 1; transition: color 0.3s ease; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .mode-btn.active { color: #0a0a0f; }
+    .mode-slider { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); border-radius: 100px; background: var(--mode-color); transition: left 0.35s cubic-bezier(0.34,1.56,0.64,1), width 0.35s cubic-bezier(0.34,1.56,0.64,1), background 0.4s ease; z-index: 0; }
+    .mode-icon { font-size: 15px; }
+
+    /* FILTERS */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+    .filter-btn { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; padding: 7px 16px; border-radius: 100px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    .filter-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+    .filter-btn.active { background: var(--mode-color); border-color: var(--mode-color); color: #0a0a0f; transition: background 0.4s, border-color 0.4s; }
+
+    /* PROGRESS */
+    .progress-wrap { margin-bottom: 28px; }
+    .progress-bar-bg { width: 100%; height: 2px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--mode-color); border-radius: 2px; transition: width 0.4s ease, background 0.4s ease; width: 0%; }
+    .progress-label { font-size: 11px; color: var(--muted); margin-top: 6px; letter-spacing: 0.06em; }
+
+    .counter-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .counter { font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 0.12em; color: var(--muted); }
+    .counter span { color: var(--mode-color); transition: color 0.4s; }
+
+    /* STAGE */
+    .topic-stage { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 28px; padding: 52px 52px 40px; margin-bottom: 28px; overflow: hidden; min-height: 280px; display: flex; flex-direction: column; justify-content: space-between; transition: box-shadow 0.5s ease; }
+    .topic-stage:hover { box-shadow: 0 0 80px var(--card-glow); }
+    body.mode-question .topic-stage:hover { box-shadow: 0 0 80px var(--card-glow-q); }
+    .topic-stage::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(232,255,71,0.04) 0%, transparent 55%); pointer-events: none; transition: background 0.4s; }
+    body.mode-question .topic-stage::before { background: linear-gradient(135deg, rgba(71,200,255,0.04) 0%, transparent 55%); }
+
+    .cat-row { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+    .category-tag { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mode-color); display: flex; align-items: center; gap: 8px; transition: color 0.4s; }
+    .category-tag::before { content: ''; display: block; width: 20px; height: 2px; background: var(--mode-color); flex-shrink: 0; transition: background 0.4s; }
+    .cat-pill { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; background: rgba(232,255,71,0.08); color: var(--accent); border: 1px solid rgba(232,255,71,0.15); transition: all 0.4s; }
+    body.mode-question .cat-pill { background: rgba(71,200,255,0.08); color: var(--accent-q); border-color: rgba(71,200,255,0.15); }
+    .mode-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--border); }
+
+    .topic-text { font-family: 'Bebas Neue', sans-serif; font-size: clamp(28px, 5.2vw, 58px); line-height: 1.06; letter-spacing: 0.02em; color: var(--text); flex: 1; display: flex; align-items: center; }
+    .topic-text.fade-out { opacity: 0; transform: translateY(-14px); transition: opacity 0.2s ease, transform 0.2s ease; }
+    .topic-text.fade-in { animation: slideIn 0.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+    .topic-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .diff-left { display: flex; align-items: center; gap: 10px; }
+    .difficulty-dots { display: flex; gap: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.08); transition: background 0.3s; }
+    .dot.filled { background: var(--mode-color); }
+    .copy-hint { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; cursor: pointer; transition: color 0.2s; user-select: none; }
+    .copy-hint:hover { color: var(--text); }
+    .copy-hint.copied { color: var(--mode-color); }
+    .big-number { position: absolute; bottom: -14px; right: 32px; font-family: 'Bebas Neue', sans-serif; font-size: 140px; color: rgba(255,255,255,0.022); line-height: 1; user-select: none; pointer-events: none; }
+
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .btn-generate { font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 0.07em; text-transform: uppercase; padding: 17px 40px; border-radius: 100px; border: none; background: var(--mode-color); color: #0a0a0f; cursor: pointer; position: relative; overflow: hidden; transition: transform 0.15s ease, box-shadow 0.3s ease, background 0.4s ease; flex: 1; min-width: 200px; }
+    .btn-generate::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255,255,255,0.18), transparent); opacity: 0; transition: opacity 0.2s; }
+    .btn-generate:hover { transform: translateY(-2px); }
+    body.mode-topic .btn-generate:hover { box-shadow: 0 14px 44px rgba(232,255,71,0.28); }
+    body.mode-question .btn-generate:hover { box-shadow: 0 14px 44px rgba(71,200,255,0.28); }
+    .btn-generate:hover::after { opacity: 1; }
+    .btn-generate:active { transform: translateY(0); }
+    .spin-icon { display: inline-block; margin-right: 8px; }
+    .btn-generate.spinning .spin-icon { animation: spin360 0.5s linear; }
+    @keyframes spin360 { to { transform: rotate(360deg); } }
+
+    .btn-save { font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 14px; padding: 17px 28px; border-radius: 100px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    .btn-save:hover { border-color: rgba(255,255,255,0.22); color: var(--text); background: var(--surface); }
+    .btn-save.saved { border-color: var(--mode-color); color: var(--mode-color); }
+    .btn-shuffle { font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 14px; padding: 17px 22px; border-radius: 100px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s ease; }
+    .btn-shuffle:hover { border-color: rgba(255,255,255,0.22); color: var(--text); }
+
+    .shortcuts { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 52px; }
+    .key { display: inline-block; padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 10px; background: var(--surface2); margin: 0 2px; }
+
+    .saved-section { margin-top: 48px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+    .btn-clear-all { font-size: 11px; color: var(--muted); background: none; border: none; cursor: pointer; letter-spacing: 0.06em; transition: color 0.2s; }
+    .btn-clear-all:hover { color: var(--accent2); }
+
+    .saved-list { display: flex; flex-direction: column; gap: 3px; }
+    .saved-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); animation: itemIn 0.3s cubic-bezier(0.22,1,0.36,1) forwards; gap: 12px; }
+    @keyframes itemIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+    .saved-item-left { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+    .saved-topic-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .saved-meta-row { display: flex; align-items: center; gap: 8px; }
+    .saved-cat { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+    .saved-type-badge { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border-radius: 100px; }
+    .saved-type-badge.topic { background: rgba(232,255,71,0.1); color: var(--accent); border: 1px solid rgba(232,255,71,0.2); }
+    .saved-type-badge.question { background: rgba(71,200,255,0.1); color: var(--accent-q); border: 1px solid rgba(71,200,255,0.2); }
+    .saved-item-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .saved-diff { display: flex; gap: 3px; }
+    .sdot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.08); }
+    .sdot.ft { background: var(--accent); }
+    .sdot.fq { background: var(--accent-q); }
+    .btn-remove { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px; transition: color 0.15s; line-height: 1; }
+    .btn-remove:hover { color: var(--accent2); }
+    .empty-state { text-align: center; padding: 36px; color: var(--muted); font-size: 14px; border: 1px dashed var(--border); border-radius: 16px; line-height: 1.6; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+    @media (max-width: 600px) {
+      .topic-stage { padding: 32px 24px 28px; }
+      header { margin-bottom: 32px; }
+      .tagline { display: none; }
+      .btn-generate { min-width: 160px; }
+      .mode-btn { padding: 10px 18px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body class="mode-topic">
+
+<div class="ambient ambient-1"></div>
+<div class="ambient ambient-2"></div>
+
+<div class="page">
+
+  <header>
+    <div class="logo-wrap">
+      <h1 class="logo">Mind<span>Spark</span></h1>
+      <span class="logo-sub">Topics &amp; Questions Generator</span>
+    </div>
+    <div class="header-right">
+      <p class="tagline">Ignite curiosity. Fuel conversation.</p>
+      <div class="pool-count">Pool: <span id="pool-size">0</span> entries</div>
+    </div>
+  </header>
+
+  <!-- MODE TOGGLE -->
+  <div class="mode-row" id="mode-row">
+    <div class="mode-slider" id="mode-slider"></div>
+    <button class="mode-btn active" id="btn-mode-topic" onclick="setMode('topic')">
+      <span class="mode-icon">◈</span> Topic
+    </button>
+    <button class="mode-btn" id="btn-mode-question" onclick="setMode('question')">
+      <span class="mode-icon">?</span> Question
+    </button>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-cat="all">✦ All</button>
+    <button class="filter-btn" data-cat="Technology">Technology</button>
+    <button class="filter-btn" data-cat="Science">Science</button>
+    <button class="filter-btn" data-cat="Philosophy">Philosophy</button>
+    <button class="filter-btn" data-cat="History">History</button>
+    <button class="filter-btn" data-cat="Art & Culture">Art &amp; Culture</button>
+    <button class="filter-btn" data-cat="Business">Business</button>
+    <button class="filter-btn" data-cat="Psychology">Psychology</button>
+    <button class="filter-btn" data-cat="Nature">Nature</button>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-fill"></div></div>
+    <div class="progress-label" id="prog-label">0 of <span id="prog-total">0</span> explored</div>
+  </div>
+
+  <!-- COUNTERS -->
+  <div class="counter-bar">
+    <div class="counter">Generated: <span id="gen-count">0</span></div>
+    <div class="counter">Saved: <span id="saved-count">0</span></div>
+  </div>
+
+  <!-- STAGE -->
+  <div class="topic-stage">
+    <div class="cat-row">
+      <div class="category-tag" id="cat-tag">Ready</div>
+      <div class="cat-pill" id="cat-pill">All Categories</div>
+      <div class="mode-badge" id="mode-badge">Topic</div>
+    </div>
+    <div class="topic-text" id="topic-text">Press generate to ignite your next great idea.</div>
+    <div class="topic-meta">
+      <div class="diff-left">
+        <div class="difficulty-dots" id="diff-dots">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <span id="diff-label">—</span>
+      </div>
+      <span class="copy-hint" id="copy-hint" onclick="copyItem()">⎘ Copy</span>
+    </div>
+    <div class="big-number" id="big-num">00</div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="actions">
+    <button class="btn-generate" id="btn-gen" onclick="generate()">
+      <span class="spin-icon" id="spin-icon">↻</span><span id="btn-label">Generate Topic</span>
+    </button>
+    <button class="btn-save" id="btn-save" onclick="saveItem()">＋ Save</button>
+    <button class="btn-shuffle" title="Random category" onclick="randomCat()">⇄</button>
+  </div>
+
+  <div class="shortcuts">
+    <span class="key">Space</span> Generate &nbsp;·&nbsp;
+  </div>
+
+  <!-- SAVED -->
+  <div class="saved-section">
+    <div class="section-header">
+      <div class="section-label">Saved</div>
+      <button class="btn-clear-all" onclick="clearAll()">Clear all</button>
+    </div>
+    <div class="saved-list" id="saved-list">
+      <div class="empty-state">Nothing saved yet.<br>Generate and press <strong>Save</strong>.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const entries = [
+  // TECHNOLOGY
+  {cat:"Technology",diff:2,topic:"The hidden environmental cost of cloud computing",question:"How much is cloud computing contributing to our carbon footprint?"},
+  {cat:"Technology",diff:3,topic:"Quantum computing as a threat to modern encryption",question:"Will quantum computers eventually break all current encryption?"},
+  {cat:"Technology",diff:1,topic:"The metaverse hype cycle and its rapid collapse",question:"Is the metaverse already dead before it even started?"},
+  {cat:"Technology",diff:2,topic:"Open-source vs closed AI models in the long run",question:"Who wins in the long run — open-source or closed AI models?"},
+  {cat:"Technology",diff:3,topic:"Brain-computer interfaces between liberation and surveillance",question:"Are brain-computer interfaces a path to freedom or a tool of control?"},
+  {cat:"Technology",diff:3,topic:"The rise of autonomous weapons systems",question:"Should autonomous weapons ever be allowed to make lethal decisions?"},
+  {cat:"Technology",diff:1,topic:"Smartphones and the erosion of our capacity for boredom",question:"Are smartphones making us incapable of being bored?"},
+  {cat:"Technology",diff:3,topic:"5G infrastructure as a geopolitical battleground",question:"Why has 5G infrastructure become a geopolitical weapon?"},
+  {cat:"Technology",diff:2,topic:"Deepfakes and the collapse of trusted video evidence",question:"Can we ever trust video evidence again in the age of deepfakes?"},
+  {cat:"Technology",diff:1,topic:"The right-to-repair movement vs planned obsolescence",question:"Why is the right to repair your own devices even a debate?"},
+  {cat:"Technology",diff:2,topic:"Algorithmic bias as an invisible discrimination engine",question:"Who should be held accountable when an algorithm discriminates?"},
+  {cat:"Technology",diff:2,topic:"How recommendation engines gradually radicalize users",question:"Are social media algorithms pushing people toward extremism?"},
+  {cat:"Technology",diff:2,topic:"The digital divide in an AI-powered economy",question:"Who gets left behind when the economy runs on artificial intelligence?"},
+  {cat:"Technology",diff:3,topic:"Antitrust law and the potential breakup of tech giants",question:"Should the world's largest tech companies be broken up by governments?"},
+  {cat:"Technology",diff:2,topic:"Surveillance capitalism and the hidden price of free services",question:"What are you really paying when an app is free?"},
+  {cat:"Technology",diff:1,topic:"Robotics and the transformation of elder care",question:"Can robots genuinely replace human connection in elder care?"},
+  {cat:"Technology",diff:2,topic:"Cybersecurity as a war no government is winning",question:"Why is the world losing the cybersecurity war?"},
+  {cat:"Technology",diff:1,topic:"NFTs as speculative bubble or new creative economy",question:"Were NFTs a scam, a revolution, or something in between?"},
+  {cat:"Technology",diff:2,topic:"The road to mainstream decentralized internet — Web3",question:"Can a truly decentralized internet ever go mainstream?"},
+  {cat:"Technology",diff:2,topic:"Autonomous vehicles and split-second ethical decisions",question:"Who is morally responsible when a self-driving car kills someone?"},
+  {cat:"Technology",diff:3,topic:"AI-accelerated drug discovery and its promise",question:"How is AI changing the timeline for finding new medicines?"},
+  {cat:"Technology",diff:3,topic:"Emotion-recognition software deployed in the workplace",question:"Should employers be allowed to use software that reads your emotions?"},
+  {cat:"Technology",diff:2,topic:"Smart cities between efficiency and data dystopia",question:"Are smart cities a convenience utopia or a surveillance trap?"},
+  {cat:"Technology",diff:1,topic:"Voice assistants and the slow death of audio privacy",question:"Are voice assistants always listening — and should we care?"},
+  {cat:"Technology",diff:1,topic:"Digital nomadism reshaping the global geography of talent",question:"What happens to cities when talent can live and work from anywhere?"},
+  {cat:"Technology",diff:2,topic:"Whether AI can be truly creative or only combinatorial",question:"Is AI art genuinely creative or just very sophisticated remixing?"},
+  {cat:"Technology",diff:2,topic:"E-waste as the toxic shadow of the consumer tech boom",question:"Where does your old phone actually end up?"},
+  {cat:"Technology",diff:3,topic:"Generative AI and the looming intellectual property crisis",question:"Does generative AI make copyright law meaningless?"},
+  {cat:"Technology",diff:3,topic:"Space-based solar power as a viable future energy source",question:"Could solar panels in orbit solve our energy crisis?"},
+  {cat:"Technology",diff:1,topic:"AI replacing human roles across creative industries",question:"Will AI take over creative jobs within a generation?"},
+  {cat:"Technology",diff:2,topic:"Edge computing and why it may matter more than the cloud",question:"What is edge computing and why could it displace the cloud?"},
+  {cat:"Technology",diff:2,topic:"The extractive logic of the attention economy",question:"Who owns your attention — and what are they doing with it?"},
+  // SCIENCE
+  {cat:"Science",diff:3,topic:"The question of consciousness existing beyond the brain",question:"Could consciousness exist independently of the physical brain?"},
+  {cat:"Science",diff:2,topic:"The Fermi Paradox and the silence of the universe",question:"If the universe is so vast, why haven't we found any other life?"},
+  {cat:"Science",diff:3,topic:"CRISPR gene editing and the ethics of designer babies",question:"Where should we draw the line on editing the human genome?"},
+  {cat:"Science",diff:2,topic:"The science and feasibility of reversing biological aging",question:"Is it actually possible to reverse the biological process of aging?"},
+  {cat:"Science",diff:3,topic:"Dark matter as one of physics' great unsolved mysteries",question:"Why haven't scientists discovered what dark matter actually is yet?"},
+  {cat:"Science",diff:1,topic:"Sleep deprivation as a global public health emergency",question:"Why is the world getting dangerously less sleep?"},
+  {cat:"Science",diff:2,topic:"Panspermia and the possible cosmic origin of life",question:"Could life on Earth have arrived from somewhere in space?"},
+  {cat:"Science",diff:2,topic:"The gut microbiome's deep influence on mental health",question:"How much does the bacteria in your gut influence your mind?"},
+  {cat:"Science",diff:3,topic:"Multiverse theory on the boundary of science and philosophy",question:"Is the multiverse theory actually science or unfalsifiable speculation?"},
+  {cat:"Science",diff:2,topic:"Epigenetics and how environment rewrites genetic expression",question:"Can the experiences of your parents literally change your genes?"},
+  {cat:"Science",diff:3,topic:"Nuclear fusion as the energy source always 20 years away",question:"Will nuclear fusion ever actually deliver clean energy at scale?"},
+  {cat:"Science",diff:2,topic:"Antibiotic resistance as the silent approaching pandemic",question:"How close are we to a world where common infections become deadly again?"},
+  {cat:"Science",diff:2,topic:"The neuroscience behind near-death experiences",question:"What is science really saying happens during a near-death experience?"},
+  {cat:"Science",diff:3,topic:"Black holes as a challenge to our concept of time",question:"How do black holes break our ordinary understanding of time?"},
+  {cat:"Science",diff:2,topic:"Psychedelics as legitimate medicine — the emerging evidence",question:"Is there solid scientific evidence that psychedelics treat mental illness?"},
+  {cat:"Science",diff:1,topic:"The placebo effect as proof of mind over matter",question:"How can a sugar pill cause measurable physical healing?"},
+  {cat:"Science",diff:2,topic:"The blurred biological boundary of what counts as alive",question:"Are viruses alive — and why can't scientists agree on the answer?"},
+  {cat:"Science",diff:3,topic:"The ethical and technical challenges of terraforming Mars",question:"Should we terraform Mars — and can we actually do it?"},
+  {cat:"Science",diff:1,topic:"The enduring mystery of why humans dream",question:"Why do humans dream — and does it serve any real purpose?"},
+  {cat:"Science",diff:1,topic:"Ocean exploration as more unknown than outer space",question:"Why do we know more about the surface of Mars than our ocean floor?"},
+  {cat:"Science",diff:3,topic:"Synthetic biology and the engineering of life from scratch",question:"What could go wrong — and right — with designing organisms from scratch?"},
+  {cat:"Science",diff:3,topic:"Climate tipping points and cascade collapse scenarios",question:"What happens when climate tipping points begin triggering each other?"},
+  {cat:"Science",diff:2,topic:"The mathematics underpinning epidemic modeling",question:"How do scientists model the spread of a disease before it becomes a pandemic?"},
+  {cat:"Science",diff:3,topic:"Xenotransplantation — growing human organs in animals",question:"Is it ethical to grow human organs inside a pig?"},
+  {cat:"Science",diff:3,topic:"The search for a grand unified theory of physics",question:"Will physicists ever find one equation that explains everything?"},
+  {cat:"Science",diff:2,topic:"Neuroplasticity and the brain's capacity to rewire itself",question:"Can the adult brain genuinely change its own structure through experience?"},
+  {cat:"Science",diff:1,topic:"The neuroscience of why time feels faster as we age",question:"Why does life seem to accelerate in speed as we get older?"},
+  {cat:"Science",diff:2,topic:"Carbon capture technology — too little too late?",question:"Can carbon capture actually reverse climate change in time?"},
+  {cat:"Science",diff:2,topic:"How JWST is rewriting the story of early galaxies",question:"What have the James Webb Telescope's discoveries changed about cosmology?"},
+  {cat:"Science",diff:3,topic:"The ethics of biological human enhancement",question:"Is it ethical to use biology to make humans stronger, smarter, or longer-lived?"},
+  {cat:"Science",diff:3,topic:"Quantum entanglement and the limits of information transmission",question:"Does quantum entanglement allow information to travel faster than light?"},
+  {cat:"Science",diff:3,topic:"The observer effect paradox in quantum mechanics",question:"Does the act of observation actually change what exists at the quantum level?"},
+  // PHILOSOPHY
+  {cat:"Philosophy",diff:3,topic:"Free will in a causally determined universe",question:"Can you have genuine free will if every decision is caused by prior events?"},
+  {cat:"Philosophy",diff:2,topic:"The simulation hypothesis as a serious metaphysical possibility",question:"Is there a rational reason to think we might be living in a simulation?"},
+  {cat:"Philosophy",diff:2,topic:"Our moral obligations to people who do not exist yet",question:"What do people alive today owe to future generations?"},
+  {cat:"Philosophy",diff:2,topic:"The trolley problem updated for autonomous vehicles",question:"How should a self-driving car be programmed to make life-or-death choices?"},
+  {cat:"Philosophy",diff:3,topic:"Nietzsche's ideas applied to the age of social media",question:"What would Nietzsche make of the modern quest for likes and followers?"},
+  {cat:"Philosophy",diff:2,topic:"The ethics of having children during ecological collapse",question:"Is it morally defensible to bring children into a world facing climate catastrophe?"},
+  {cat:"Philosophy",diff:1,topic:"Personal identity and the Ship of Theseus paradox",question:"If every cell in your body is replaced over time, are you still the same person?"},
+  {cat:"Philosophy",diff:2,topic:"Effective altruism and the limits of utilitarian ethics",question:"Is it cold or rational to calculate the most efficient way to do good?"},
+  {cat:"Philosophy",diff:3,topic:"Whether objective moral truth exists at all",question:"Is morality discovered like mathematics, or invented like language?"},
+  {cat:"Philosophy",diff:2,topic:"The problem of evil as a challenge to theism",question:"How can a good and all-powerful God allow innocent suffering?"},
+  {cat:"Philosophy",diff:1,topic:"Stoicism's radical relevance in an age of distraction",question:"What can ancient Stoic philosophy teach us about living with smartphones?"},
+  {cat:"Philosophy",diff:2,topic:"Animal rights and their moral equivalence to human rights",question:"Is there a rational basis for treating animal suffering as less important than human suffering?"},
+  {cat:"Philosophy",diff:1,topic:"The ethics of meat consumption in the modern world",question:"Can eating meat be morally justified when plant-based alternatives exist?"},
+  {cat:"Philosophy",diff:2,topic:"Corporate moral responsibility for large-scale harm",question:"Can a corporation be genuinely morally responsible — or only its individual people?"},
+  {cat:"Philosophy",diff:2,topic:"The purpose and true limits of punishment in justice systems",question:"Should punishment be about revenge, deterrence, or rehabilitation?"},
+  {cat:"Philosophy",diff:1,topic:"Whether happiness is the ultimate purpose of a human life",question:"Is the pursuit of happiness actually the right goal for a human life?"},
+  {cat:"Philosophy",diff:3,topic:"Moral luck and the fairness of praise and blame",question:"Is it fair to praise or blame people for outcomes they didn't fully control?"},
+  {cat:"Philosophy",diff:2,topic:"The paradox of tolerating intolerance in a free society",question:"Should a free society tolerate people who want to end freedom?"},
+  {cat:"Philosophy",diff:2,topic:"Personal identity in the age of digital avatars",question:"Does your online self count as a real part of who you are?"},
+  {cat:"Philosophy",diff:2,topic:"What a truly just society would actually look like",question:"If you could design a perfectly just society from scratch, what would it look like?"},
+  {cat:"Philosophy",diff:2,topic:"The philosophy of death and whether non-existence should be feared",question:"Is it rational to fear death if it is simply the permanent absence of experience?"},
+  {cat:"Philosophy",diff:2,topic:"The moral duty of civil disobedience",question:"When is it morally right — or even required — to break the law?"},
+  {cat:"Philosophy",diff:3,topic:"The ethics of erasing painful memories",question:"If you could safely delete a traumatic memory, would it be ethical to do so?"},
+  {cat:"Philosophy",diff:1,topic:"Whether ignorance can genuinely constitute happiness",question:"Is it ever better to not know a painful truth?"},
+  {cat:"Philosophy",diff:3,topic:"Transhumanism and the moral case for enhancing humanity",question:"Do we have a moral obligation to make humans smarter, healthier, and longer-lived?"},
+  {cat:"Philosophy",diff:3,topic:"AI personhood and the question of machine rights",question:"At what point, if ever, should an artificial intelligence have rights?"},
+  {cat:"Philosophy",diff:3,topic:"Solipsism and the impossibility of proving other minds exist",question:"Is there any logical proof that other people are conscious and not philosophical zombies?"},
+  {cat:"Philosophy",diff:2,topic:"Absurdism as a radical response to meaninglessness",question:"If life has no inherent meaning, does Camus have the best answer?"},
+  {cat:"Philosophy",diff:2,topic:"The ethics of extreme wealth amid global poverty",question:"Is it morally acceptable to be a billionaire in a world of severe poverty?"},
+  {cat:"Philosophy",diff:2,topic:"The distinction between authentic and performative action",question:"Can an action done for an audience ever be truly authentic?"},
+  {cat:"Philosophy",diff:2,topic:"Democracy as the best available governance system",question:"Is democracy genuinely the best system, or just the least bad option?"},
+  {cat:"Philosophy",diff:3,topic:"Moral realism vs cultural relativism in applied ethics",question:"If morality is relative to culture, can we ever condemn historical atrocities?"},
+  // HISTORY
+  {cat:"History",diff:2,topic:"The printing press as the first information revolution",question:"How did the printing press reshape political and religious power in Europe?"},
+  {cat:"History",diff:1,topic:"The alternate history of an unburned Library of Alexandria",question:"What would the world look like if the Library of Alexandria had survived?"},
+  {cat:"History",diff:3,topic:"The economic causes hiding behind World War I",question:"Was World War I fundamentally an economic conflict disguised as nationalism?"},
+  {cat:"History",diff:2,topic:"Lost civilizations and the forces that erased them",question:"What can the collapse of ancient civilizations teach us about our own?"},
+  {cat:"History",diff:3,topic:"Colonialism's unfinished legacy in modern geopolitics",question:"How much of today's global inequality is a direct result of colonialism?"},
+  {cat:"History",diff:2,topic:"The Black Death as a catalyst for European social transformation",question:"Did the Black Death accidentally accelerate the end of feudalism?"},
+  {cat:"History",diff:2,topic:"The Silk Road as history's first global supply chain",question:"How did the Silk Road shape cultural exchange between East and West?"},
+  {cat:"History",diff:1,topic:"The erasure of women from the historical record",question:"Why have women's roles in shaping history been systematically ignored?"},
+  {cat:"History",diff:3,topic:"Cold War proxy conflicts still unresolved today",question:"Which Cold War proxy conflicts are still causing violence in the world today?"},
+  {cat:"History",diff:2,topic:"Propaganda as a defining weapon of the Second World War",question:"How did both sides weaponize propaganda during the Second World War?"},
+  {cat:"History",diff:3,topic:"Disease as a neglected factor in the fall of Rome",question:"Did pandemic disease play a larger role in Rome's collapse than we acknowledge?"},
+  {cat:"History",diff:2,topic:"How the Mongol Empire inadvertently built the modern world",question:"What unexpected legacies did the Mongol conquests leave for global civilization?"},
+  {cat:"History",diff:2,topic:"The Arab Golden Age and the forces that ended it",question:"Why did the Arab world's scientific leadership collapse after its Golden Age?"},
+  {cat:"History",diff:2,topic:"The overlooked influence of African kingdoms on global trade",question:"How significant were African empires in shaping early global trade networks?"},
+  {cat:"History",diff:3,topic:"How post-WWI treaties planted the seeds of Middle East conflicts",question:"How much of today's Middle East instability traces back to post-WWI borders?"},
+  {cat:"History",diff:1,topic:"Salt as an unlikely shaper of early civilizations",question:"How did control of salt change the fate of ancient empires?"},
+  {cat:"History",diff:2,topic:"The Haitian Revolution and its world-changing ripple effects",question:"Why is the Haitian Revolution not taught as one of the most important in history?"},
+  {cat:"History",diff:2,topic:"Pandemic history and the societal aftershocks they produced",question:"What have past pandemics permanently changed about the societies they hit?"},
+  {cat:"History",diff:2,topic:"The Industrial Revolution as the origin of modern inequality",question:"Did the Industrial Revolution create the wealth gap we still live with today?"},
+  {cat:"History",diff:1,topic:"Tulip Mania as history's first speculative bubble",question:"What can the 17th century Tulip Mania teach us about financial speculation today?"},
+  {cat:"History",diff:3,topic:"Parallels between ancient Rome and contemporary democracy's decline",question:"Is modern democracy following the same path of decline as Republican Rome?"},
+  {cat:"History",diff:2,topic:"How mapmaking shaped empires and geopolitical imagination",question:"How did the power to draw maps give certain nations power over others?"},
+  {cat:"History",diff:3,topic:"The overlooked role of climate in civilizational collapse",question:"How many historical collapses were ultimately caused by climate change?"},
+  {cat:"History",diff:3,topic:"Decolonization's unfinished political and economic legacy",question:"Why did so many decolonized nations fail to achieve stable prosperity after independence?"},
+  {cat:"History",diff:2,topic:"The Gutenberg Bible as a trigger for the Protestant Reformation",question:"Would the Reformation have happened without the printing press?"},
+  {cat:"History",diff:1,topic:"The full history of money from shells to digital currency",question:"How did humanity go from trading shells to trading cryptocurrency?"},
+  {cat:"History",diff:3,topic:"How WWII created the architecture of international law",question:"Would institutions like the UN and ICC exist without the lessons of WWII?"},
+  {cat:"History",diff:1,topic:"The forgotten history of women pirates",question:"Who were the women pirates that history has largely tried to ignore?"},
+  {cat:"History",diff:1,topic:"Coffee houses as the birthplace of Enlightenment ideas",question:"How did a place to drink coffee become the engine of the Enlightenment?"},
+  {cat:"History",diff:2,topic:"The British East India Company as the most powerful corporation in history",question:"Was the East India Company the most dangerous corporation ever to exist?"},
+  {cat:"History",diff:2,topic:"How the Space Race redefined national identity and ideology",question:"Was the Space Race really about science — or about winning the Cold War?"},
+  {cat:"History",diff:3,topic:"The complex role of religion in fueling historical violence",question:"When has religion been the true cause of war — and when just the excuse?"},
+  // ART & CULTURE
+  {cat:"Art & Culture",diff:2,topic:"AI-generated art and the question of genuine creativity",question:"Can a machine produce something that truly deserves to be called art?"},
+  {cat:"Art & Culture",diff:2,topic:"Counterculture movements absorbed and sold back by commerce",question:"Why does capitalism always end up selling rebellion back to us?"},
+  {cat:"Art & Culture",diff:1,topic:"The current boom of dystopian fiction in popular culture",question:"Why are audiences so obsessed with dystopian stories right now?"},
+  {cat:"Art & Culture",diff:1,topic:"The death and surprising comeback of the album format",question:"Is the music album making a comeback — and what does that mean?"},
+  {cat:"Art & Culture",diff:2,topic:"Architecture as an instrument of political power",question:"How do governments use architecture to project authority and control?"},
+  {cat:"Art & Culture",diff:2,topic:"Streaming economics and the hollowing out of the music middle class",question:"Why do streaming platforms pay artists almost nothing?"},
+  {cat:"Art & Culture",diff:2,topic:"Cultural appropriation vs cultural appreciation",question:"Where exactly is the line between appreciating and appropriating a culture?"},
+  {cat:"Art & Culture",diff:1,topic:"Graffiti as legitimate political and public discourse",question:"Should graffiti be treated as vandalism or as valid public expression?"},
+  {cat:"Art & Culture",diff:1,topic:"Superhero movie dominance as a cultural mirror",question:"What does our obsession with superhero movies say about the era we live in?"},
+  {cat:"Art & Culture",diff:1,topic:"Fashion as a language of identity and political resistance",question:"When does what you wear become a political act?"},
+  {cat:"Art & Culture",diff:3,topic:"The colonial erasure of indigenous artistic traditions",question:"How have colonized peoples fought to reclaim suppressed artistic traditions?"},
+  {cat:"Art & Culture",diff:2,topic:"Video games as the defining art form of the 21st century",question:"Are video games now more culturally significant than film or television?"},
+  {cat:"Art & Culture",diff:1,topic:"How TikTok has fundamentally rewired our relationship with music",question:"Has TikTok ruined music — or just changed how we discover it?"},
+  {cat:"Art & Culture",diff:2,topic:"The market price of art vs its cultural and human value",question:"Why does a painting sell for $100 million while artists struggle to survive?"},
+  {cat:"Art & Culture",diff:1,topic:"The global nostalgia industry and its commercial machinery",question:"Why is every industry selling us memories of things we never actually had?"},
+  {cat:"Art & Culture",diff:2,topic:"Why humans find beauty in ruins and decay",question:"Why do we find ruined and decaying places so hauntingly beautiful?"},
+  {cat:"Art & Culture",diff:2,topic:"The gendered history of the artistic muse",question:"Why has the 'muse' in art history almost always been female and silent?"},
+  {cat:"Art & Culture",diff:1,topic:"Manga and anime's transformation of Western pop culture",question:"How did Japanese manga and anime conquer global pop culture?"},
+  {cat:"Art & Culture",diff:2,topic:"How the internet has homogenized global aesthetics",question:"Is the internet making all cultures slowly look and sound the same?"},
+  {cat:"Art & Culture",diff:1,topic:"Stand-up comedy as the new public intellectual arena",question:"Have comedians replaced essayists as our culture's sharpest social critics?"},
+  {cat:"Art & Culture",diff:2,topic:"The politics of museum acquisitions and canonical power",question:"Who decides which art is important enough to hang in a museum?"},
+  {cat:"Art & Culture",diff:3,topic:"Postmodernism between liberation from meaning and pure meaninglessness",question:"Did postmodernism free us from oppressive narratives — or just from meaning itself?"},
+  {cat:"Art & Culture",diff:2,topic:"Film noir as a cultural reflection of Cold War paranoia",question:"How did Cold War anxiety shape the dark visual style of film noir?"},
+  {cat:"Art & Culture",diff:1,topic:"The slow death of physical bookstores and what it signals",question:"Does the closure of bookstores mean anything deeper about our culture?"},
+  {cat:"Art & Culture",diff:2,topic:"Afrofuturism as a political and artistic reimagining of the future",question:"How does Afrofuturism reclaim the future for those historically denied a past?"},
+  {cat:"Art & Culture",diff:2,topic:"The mythology of the solitary artistic genius",question:"Is the romantic idea of the lone genius a useful myth or a harmful lie?"},
+  {cat:"Art & Culture",diff:1,topic:"How reality TV permanently reshaped narrative expectations",question:"Did reality television fundamentally change what audiences expect from stories?"},
+  {cat:"Art & Culture",diff:1,topic:"The vinyl revival as analog resistance to digital culture",question:"Why are young people buying vinyl records in the age of Spotify?"},
+  {cat:"Art & Culture",diff:2,topic:"The unexpected aesthetic power of propaganda art",question:"Why is propaganda art so visually compelling even when its message is repugnant?"},
+  {cat:"Art & Culture",diff:2,topic:"K-pop as a state-sponsored cultural export",question:"Is K-pop a genuine art movement or a calculated geopolitical soft-power product?"},
+  {cat:"Art & Culture",diff:2,topic:"The slow death and possible revival of long-form journalism",question:"Can long-form journalism survive in an era of three-second attention spans?"},
+  {cat:"Art & Culture",diff:1,topic:"The rise of fan fiction as a legitimate creative form",question:"Is fan fiction a valid creative medium or just derivative entertainment?"},
+  // BUSINESS
+  {cat:"Business",diff:1,topic:"Why most startups collapse before achieving product-market fit",question:"What is the most common reason startups fail before they get traction?"},
+  {cat:"Business",diff:1,topic:"The four-day workweek as productivity revolution or myth",question:"Does working four days a week actually make employees more productive?"},
+  {cat:"Business",diff:3,topic:"Stakeholder capitalism replacing the shareholder primacy model",question:"Is stakeholder capitalism a genuine shift in values — or just a PR strategy?"},
+  {cat:"Business",diff:3,topic:"Supply chain fragility as a national security problem",question:"How did global supply chains become so fragile — and who should fix them?"},
+  {cat:"Business",diff:2,topic:"The gig economy's deep impact on worker identity and dignity",question:"Is the gig economy freedom for workers — or just insecurity with a new name?"},
+  {cat:"Business",diff:2,topic:"Why venture capital rewards speed over sustainability",question:"Does the venture capital model fundamentally incentivize the wrong things?"},
+  {cat:"Business",diff:1,topic:"The psychology of pricing and why $9.99 outperforms $10",question:"Why does a price of $9.99 feel so different from $10 to the human brain?"},
+  {cat:"Business",diff:1,topic:"Remote work between productivity revolution and cultural erosion",question:"Has remote work been a net positive or negative for companies and workers?"},
+  {cat:"Business",diff:2,topic:"ESG investing as genuine reform vs sophisticated greenwashing",question:"Is ESG investing actually making companies more ethical — or just more marketable?"},
+  {cat:"Business",diff:1,topic:"How Amazon permanently changed consumer expectations",question:"Has Amazon made our lives better or just made us more impatient?"},
+  {cat:"Business",diff:1,topic:"The subscription economy and the death of ownership",question:"Are we paying more and owning less — and is that actually a good deal?"},
+  {cat:"Business",diff:2,topic:"Why most mergers and acquisitions destroy rather than create value",question:"Why do companies keep buying each other when it so rarely works out?"},
+  {cat:"Business",diff:2,topic:"Universal basic income as economic salvation or work disincentive",question:"Would giving everyone a basic income reduce poverty or kill motivation?"},
+  {cat:"Business",diff:1,topic:"The creator economy and the new landscape of independent work",question:"Is the creator economy a viable alternative to traditional employment?"},
+  {cat:"Business",diff:3,topic:"Private equity's transformation of healthcare for profit",question:"What happens to patient care when private equity buys a hospital?"},
+  {cat:"Business",diff:2,topic:"The hidden price of free digital services",question:"If you're not paying for the product, in what sense are you the product?"},
+  {cat:"Business",diff:3,topic:"Whether economic growth is compatible with ecological limits",question:"Can capitalism keep growing indefinitely on a planet with finite resources?"},
+  {cat:"Business",diff:3,topic:"How central banks lost control of inflation narratives",question:"Why did central banks fail to predict or control the post-pandemic inflation surge?"},
+  {cat:"Business",diff:2,topic:"Corporate purpose between genuine mission and marketing fiction",question:"How can you tell if a company's stated values are real or just branding?"},
+  {cat:"Business",diff:1,topic:"The geography of innovation and why clusters still dominate",question:"Why do the world's most innovative companies still cluster in the same few cities?"},
+  {cat:"Business",diff:2,topic:"When disruption becomes extraction in platform businesses",question:"At what point does a disrupting startup become just another monopoly?"},
+  {cat:"Business",diff:2,topic:"Dark patterns in UX design weaponized against users",question:"Are companies deliberately designing their apps to confuse and trap users?"},
+  {cat:"Business",diff:2,topic:"Leadership charisma as organizational asset or dangerous liability",question:"Is a charismatic CEO an advantage for a company — or a dangerous concentration of power?"},
+  {cat:"Business",diff:2,topic:"How trade wars affect ordinary consumers invisibly",question:"When governments fight trade wars, who actually pays the price?"},
+  {cat:"Business",diff:3,topic:"Platform monopolies and the myth of free competitive markets",question:"Are giant tech platforms compatible with the idea of a free market?"},
+  {cat:"Business",diff:1,topic:"The billion-dollar cost of disengaged employees",question:"Why are so many people checked out at work — and who is responsible?"},
+  {cat:"Business",diff:1,topic:"Why organizational culture defeats strategic planning",question:"Is company culture really more powerful than business strategy?"},
+  {cat:"Business",diff:3,topic:"Deglobalization and its consequences for trade and supply chains",question:"Is the era of hyper-globalization over — and what replaces it?"},
+  {cat:"Business",diff:3,topic:"How cryptocurrency challenges sovereign monetary control",question:"Can governments maintain control of their currencies in a world of crypto?"},
+  {cat:"Business",diff:2,topic:"Network effects and why winner-takes-most markets emerge",question:"Why do so many digital markets end up controlled by a single dominant player?"},
+  {cat:"Business",diff:2,topic:"The extractive logic of the attention economy",question:"Which industries are most dependent on capturing and selling human attention?"},
+  {cat:"Business",diff:1,topic:"Why well-funded products still fail spectacularly at launch",question:"How can a startup raise millions and still release a product nobody wants?"},
+  // PSYCHOLOGY
+  {cat:"Psychology",diff:1,topic:"The epidemic of loneliness in hyper-connected societies",question:"Why are people lonelier than ever when they've never been more connected?"},
+  {cat:"Psychology",diff:2,topic:"How trauma reshapes the architecture of personality over decades",question:"Can early childhood trauma permanently change who you become as an adult?"},
+  {cat:"Psychology",diff:2,topic:"Cognitive biases that make us systematically bad at risk assessment",question:"Why are humans so bad at evaluating probability and danger?"},
+  {cat:"Psychology",diff:2,topic:"Social media's potential rewiring of the adolescent brain",question:"Is growing up with social media doing measurable damage to teenagers' brains?"},
+  {cat:"Psychology",diff:1,topic:"The psychology behind belief in conspiracy theories",question:"What psychological need does believing in conspiracy theories fulfill?"},
+  {cat:"Psychology",diff:1,topic:"Procrastination as a complex emotional regulation problem",question:"Is procrastination fundamentally a time-management problem or an emotional one?"},
+  {cat:"Psychology",diff:1,topic:"Imposter syndrome and the high-achievement paradox",question:"Why do highly successful people so often feel they don't deserve their success?"},
+  {cat:"Psychology",diff:2,topic:"Childhood attachment patterns as the template for adult love",question:"How much do your earliest relationships determine who you fall in love with?"},
+  {cat:"Psychology",diff:2,topic:"The psychology of cults and ordinary people's susceptibility",question:"How do normal, intelligent people end up in cults?"},
+  {cat:"Psychology",diff:2,topic:"Confirmation bias amplified by algorithmic content feeds",question:"Are social media algorithms turning our cognitive biases into echo chambers?"},
+  {cat:"Psychology",diff:2,topic:"How grief is experienced differently across cultures",question:"What can cross-cultural differences in mourning teach us about grief itself?"},
+  {cat:"Psychology",diff:2,topic:"The dark side of positive psychology and toxic positivity",question:"When does encouraging a positive mindset become actively harmful?"},
+  {cat:"Psychology",diff:2,topic:"The psychology of why people stay in abusive relationships",question:"What psychological mechanisms make it so difficult to leave an abusive relationship?"},
+  {cat:"Psychology",diff:3,topic:"Moral disengagement and how ordinary people commit terrible acts",question:"How do ordinary people psychologically justify participating in atrocities?"},
+  {cat:"Psychology",diff:2,topic:"The neuroscience of romantic love and long-term attachment",question:"Is romantic love a chemical process — and does that make it less real?"},
+  {cat:"Psychology",diff:1,topic:"How advertising systematically exploits psychological vulnerabilities",question:"Which psychological weaknesses do advertisers target most effectively?"},
+  {cat:"Psychology",diff:2,topic:"The bystander effect and the diffusion of moral responsibility",question:"Why do people fail to help in emergencies when other witnesses are present?"},
+  {cat:"Psychology",diff:2,topic:"Whether resilience is innate or built through adversity",question:"Can resilience be taught — or do some people simply have it and others don't?"},
+  {cat:"Psychology",diff:1,topic:"Flow state as the psychology of peak creative experience",question:"What happens in the brain when you enter a state of complete creative flow?"},
+  {cat:"Psychology",diff:2,topic:"How the language we speak shapes our perception of reality",question:"Does your native language limit or expand how you experience the world?"},
+  {cat:"Psychology",diff:2,topic:"The psychology of self-deception and motivated reasoning",question:"Why are humans so skilled at constructing stories that justify what they already want?"},
+  {cat:"Psychology",diff:2,topic:"Emotional contagion spreading through digital communication",question:"Can you literally catch someone else's emotions through text on a screen?"},
+  {cat:"Psychology",diff:3,topic:"Scarcity mindset and how poverty reshapes decision-making capacity",question:"How does living in poverty cognitively impair the very decisions needed to escape it?"},
+  {cat:"Psychology",diff:1,topic:"The psychological toll of constant partial attention in modern life",question:"What does it do to your mind when you are never fully focused on anything?"},
+  {cat:"Psychology",diff:1,topic:"Nostalgia as an underrated tool for emotional regulation",question:"Why do people instinctively reach for nostalgia when they feel anxious?"},
+  {cat:"Psychology",diff:3,topic:"The step-by-step psychology of radicalization",question:"How does a person go from mainstream beliefs to extremist ideology?"},
+  {cat:"Psychology",diff:2,topic:"Phantom limb pain and lessons about the nature of perception",question:"What does phantom limb pain reveal about how the brain constructs reality?"},
+  {cat:"Psychology",diff:1,topic:"How childhood play shapes adult problem-solving capacity",question:"What do children lose when they have less unstructured play time?"},
+  {cat:"Psychology",diff:1,topic:"The behavioral economics of irrational money decisions",question:"Why do people make objectively bad financial decisions even when they know better?"},
+  {cat:"Psychology",diff:2,topic:"Mirror neurons and the biological foundations of empathy",question:"Is empathy a learned behavior — or does biology hardwire it into us?"},
+  {cat:"Psychology",diff:2,topic:"Whether adult personality is fundamentally changeable",question:"Can you actually change your core personality after the age of 30?"},
+  {cat:"Psychology",diff:3,topic:"The psychology behind voter behavior and political identity",question:"How much of how you vote is rational choice vs deep tribal identity?"},
+  // NATURE
+  {cat:"Nature",diff:2,topic:"Rewilding as a large-scale ecosystem restoration strategy",question:"Can rewilding restore damaged ecosystems — or is it already too late?"},
+  {cat:"Nature",diff:1,topic:"The remarkable intelligence of underground fungal networks",question:"Are fungi actually communicating underground — and what are they saying?"},
+  {cat:"Nature",diff:3,topic:"Ocean acidification and the accelerating collapse of coral reefs",question:"What happens to ocean life if coral reefs disappear within decades?"},
+  {cat:"Nature",diff:2,topic:"Wildlife migration patterns shifting under climate change",question:"What happens when the migration routes animals evolved over millennia no longer work?"},
+  {cat:"Nature",diff:3,topic:"The sixth mass extinction already quietly underway",question:"Are we in the middle of a mass extinction event — and is it too late to stop it?"},
+  {cat:"Nature",diff:1,topic:"The essential role of bees in sustaining human civilization",question:"Would human civilization collapse if bee populations disappeared?"},
+  {cat:"Nature",diff:1,topic:"The surprising cognitive abilities of crows and ravens",question:"How smart is a crow — and what does that tell us about animal intelligence?"},
+  {cat:"Nature",diff:2,topic:"The Amazon rainforest as a planetary carbon sink under threat",question:"What happens to the global climate if the Amazon is cut down?"},
+  {cat:"Nature",diff:2,topic:"Deep sea ecosystems as the last great unexplored frontier",question:"What strange life forms are still waiting to be discovered in the deep ocean?"},
+  {cat:"Nature",diff:1,topic:"How returning wolves to Yellowstone transformed entire rivers",question:"How did one predator's return change the course of rivers in Yellowstone?"},
+  {cat:"Nature",diff:2,topic:"Microplastics now penetrating every ecosystem on Earth",question:"Are microplastics found everywhere on Earth — including inside the human body?"},
+  {cat:"Nature",diff:3,topic:"Global freshwater scarcity as the next geopolitical flashpoint",question:"Will wars be fought over drinking water in the coming century?"},
+  {cat:"Nature",diff:1,topic:"Underground tree communication through root and fungal networks",question:"Do trees actually communicate and help each other through underground networks?"},
+  {cat:"Nature",diff:1,topic:"Urban ecology and how wild species adapt to city environments",question:"How are wild animals evolving to live alongside humans in cities?"},
+  {cat:"Nature",diff:2,topic:"The ethics of de-extinction — whether to revive the mammoth",question:"Should we use genetic technology to bring back species we drove to extinction?"},
+  {cat:"Nature",diff:2,topic:"The growing scale and frequency of catastrophic wildfires",question:"Are wildfires becoming so large and frequent that fire suppression is now futile?"},
+  {cat:"Nature",diff:3,topic:"Permafrost thaw as a methane time bomb for the climate",question:"What happens to global warming when frozen Arctic ground starts releasing methane?"},
+  {cat:"Nature",diff:1,topic:"The complex emotional and social lives of elephants",question:"Do elephants experience grief — and what are the ethical implications if they do?"},
+  {cat:"Nature",diff:2,topic:"Biomimicry and engineering solutions inspired by nature",question:"What inventions have been created by copying solutions from the natural world?"},
+  {cat:"Nature",diff:2,topic:"The alarming global decline of insect populations",question:"Why are insect populations collapsing — and why should people who hate bugs care?"},
+  {cat:"Nature",diff:2,topic:"How whales regulate ocean chemistry and nutrient cycles",question:"How do whale populations affect the health and chemistry of the entire ocean?"},
+  {cat:"Nature",diff:2,topic:"Light pollution as an invisible destroyer of nocturnal ecosystems",question:"How much damage does artificial light at night do to wildlife and humans?"},
+  {cat:"Nature",diff:2,topic:"The soil crisis as a hidden threat to global food security",question:"Are we destroying the soil quality needed to feed humanity within a few generations?"},
+  {cat:"Nature",diff:2,topic:"How birds navigate global migrations using Earth's magnetic field",question:"How do birds know exactly where to fly when migrating thousands of miles?"},
+  {cat:"Nature",diff:1,topic:"The measurable psychological healing power of natural environments",question:"Does spending time in nature actually improve mental health — and if so, why?"},
+  {cat:"Nature",diff:2,topic:"Invasive species and the irreversible damage they cause to ecosystems",question:"Why is introducing a single new species sometimes enough to collapse an ecosystem?"},
+  {cat:"Nature",diff:3,topic:"Climate geoengineering as last resort or moral hazard",question:"Should humanity start artificially engineering the climate to prevent catastrophe?"},
+  {cat:"Nature",diff:2,topic:"Disappearing glaciers and the billions who depend on meltwater",question:"What happens to the billions of people who rely on glacial meltwater when glaciers are gone?"},
+  {cat:"Nature",diff:2,topic:"Whether cetaceans pass cultural knowledge across generations",question:"Do whales and dolphins have cultures that they actively teach their young?"},
+  {cat:"Nature",diff:2,topic:"Biodiversity hotspots and the urgency of protecting them",question:"Why do a handful of small areas contain most of Earth's species?"},
+  {cat:"Nature",diff:1,topic:"The vast proportion of Earth's species still undiscovered",question:"How many species are we accidentally driving extinct before we even know they exist?"},
+  {cat:"Nature",diff:3,topic:"The link between deforestation and the emergence of new pandemics",question:"Are we increasing the risk of future pandemics by destroying animal habitats?"},
+];
+
+const diffLabels = ['','Introductory','Intermediate','Advanced'];
+let currentEntry = null;
+let currentMode = 'topic';
+let savedItems = [];
+let genCount = 0;
+let activeFilter = 'all';
+let seenKeys = new Set();
+
+function getPool() {
+  return activeFilter === 'all' ? entries : entries.filter(e => e.cat === activeFilter);
+}
+function getText(e) { return currentMode === 'topic' ? e.topic : e.question; }
+
+function setMode(mode) {
+  if (currentMode === mode) return;
+  currentMode = mode;
+  document.body.className = 'mode-' + mode;
+  document.getElementById('btn-mode-topic').classList.toggle('active', mode === 'topic');
+  document.getElementById('btn-mode-question').classList.toggle('active', mode === 'question');
+  repositionSlider();
+  document.getElementById('mode-badge').textContent = mode === 'topic' ? 'Topic' : 'Question';
+  document.getElementById('btn-label').textContent = mode === 'topic' ? 'Generate Topic' : 'Generate Question';
+  if (currentEntry) {
+    const el = document.getElementById('topic-text');
+    el.classList.add('fade-out');
+    setTimeout(() => {
+      el.classList.remove('fade-out');
+      el.textContent = getText(currentEntry);
+      el.classList.add('fade-in');
+      setTimeout(() => el.classList.remove('fade-in'), 400);
+    }, 200);
+    const key = currentEntry.cat + '|' + currentEntry.topic + '|' + mode;
+    const saved = savedItems.find(s => s.key === key);
+    const sb = document.getElementById('btn-save');
+    sb.classList.toggle('saved', !!saved);
+    sb.textContent = saved ? '✓ Saved' : '＋ Save';
+  }
+}
+
+function repositionSlider() {
+  const activeBtn = document.getElementById(currentMode === 'topic' ? 'btn-mode-topic' : 'btn-mode-question');
+  const slider = document.getElementById('mode-slider');
+  slider.style.left = activeBtn.offsetLeft + 'px';
+  slider.style.width = activeBtn.offsetWidth + 'px';
+}
+
+function generate() {
+  const pool = getPool();
+  const btn = document.getElementById('btn-gen');
+  btn.classList.add('spinning');
+  setTimeout(() => btn.classList.remove('spinning'), 520);
+  let pick, attempts = 0;
+  do { pick = pool[Math.floor(Math.random() * pool.length)]; attempts++; }
+  while (pool.length > 1 && pick === currentEntry && attempts < 10);
+  currentEntry = pick;
+  seenKeys.add(pick.cat + '|' + pick.topic);
+  const el = document.getElementById('topic-text');
+  el.classList.add('fade-out');
+  setTimeout(() => {
+    el.classList.remove('fade-out');
+    el.textContent = getText(pick);
+    el.classList.add('fade-in');
+    setTimeout(() => el.classList.remove('fade-in'), 450);
+    document.getElementById('cat-tag').textContent = pick.cat;
+    document.getElementById('cat-pill').textContent = pick.cat;
+    updateDots(pick.diff);
+    genCount++;
+    document.getElementById('gen-count').textContent = genCount;
+    document.getElementById('big-num').textContent = String(genCount).padStart(2,'0');
+    const key = pick.cat + '|' + pick.topic + '|' + currentMode;
+    const saved = savedItems.find(s => s.key === key);
+    const sb = document.getElementById('btn-save');
+    sb.classList.toggle('saved', !!saved);
+    sb.textContent = saved ? '✓ Saved' : '＋ Save';
+    const ch = document.getElementById('copy-hint');
+    ch.classList.remove('copied'); ch.textContent = '⎘ Copy';
+    updateProgress();
+  }, 220);
+}
+
+function updateDots(diff) {
+  document.getElementById('diff-dots').querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('filled', i < diff));
+  document.getElementById('diff-label').textContent = diffLabels[diff] || '—';
+}
+
+function saveItem() {
+  if (!currentEntry) return;
+  const key = currentEntry.cat + '|' + currentEntry.topic + '|' + currentMode;
+  if (savedItems.find(s => s.key === key)) return;
+  savedItems.push({ key, text: getText(currentEntry), cat: currentEntry.cat, diff: currentEntry.diff, type: currentMode });
+  renderSaved();
+  const sb = document.getElementById('btn-save');
+  sb.classList.add('saved'); sb.textContent = '✓ Saved';
+  document.getElementById('saved-count').textContent = savedItems.length;
+}
+
+function removeSaved(i) {
+  const removed = savedItems[i];
+  savedItems.splice(i, 1);
+  renderSaved();
+  document.getElementById('saved-count').textContent = savedItems.length;
+  if (currentEntry) {
+    const key = currentEntry.cat + '|' + currentEntry.topic + '|' + currentMode;
+    if (removed.key === key) { document.getElementById('btn-save').classList.remove('saved'); document.getElementById('btn-save').textContent = '＋ Save'; }
+  }
+}
+
+function clearAll() {
+  if (!savedItems.length) return;
+  savedItems = []; renderSaved();
+  document.getElementById('saved-count').textContent = 0;
+  document.getElementById('btn-save').classList.remove('saved');
+  document.getElementById('btn-save').textContent = '＋ Save';
+}
+
+function renderSaved() {
+  const list = document.getElementById('saved-list');
+  if (!savedItems.length) { list.innerHTML = '<div class="empty-state">Nothing saved yet.<br>Generate and press <strong>Save</strong>.</div>'; return; }
+  list.innerHTML = savedItems.map((s,i) => `
+    <div class="saved-item">
+      <div class="saved-item-left">
+        <span class="saved-topic-name">${s.text}</span>
+        <div class="saved-meta-row">
+          <span class="saved-cat">${s.cat}</span>
+          <span class="saved-type-badge ${s.type}">${s.type}</span>
+        </div>
+      </div>
+      <div class="saved-item-right">
+        <div class="saved-diff">${[1,2,3].map(n=>`<div class="sdot${n<=s.diff?' f'+s.type[0]:''}"></div>`).join('')}</div>
+        <button class="btn-remove" onclick="removeSaved(${i})">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function copyItem() {
+  if (!currentEntry) return;
+  navigator.clipboard.writeText(getText(currentEntry)).then(() => {
+    const h = document.getElementById('copy-hint');
+    h.textContent = '✓ Copied!'; h.classList.add('copied');
+    setTimeout(() => { h.textContent = '⎘ Copy'; h.classList.remove('copied'); }, 2000);
+  });
+}
+
+function randomCat() {
+  const cats = [...new Set(entries.map(e => e.cat))];
+  const pick = cats[Math.floor(Math.random() * cats.length)];
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === pick));
+  activeFilter = pick; updatePoolSize(); generate();
+}
+
+function updatePoolSize() {
+  const n = getPool().length;
+  document.getElementById('pool-size').textContent = n;
+  document.getElementById('prog-total').textContent = n;
+  updateProgress();
+}
+
+function updateProgress() {
+  const pool = getPool();
+  const seen = pool.filter(e => seenKeys.has(e.cat + '|' + e.topic)).length;
+  document.getElementById('prog-fill').style.width = pool.length ? (seen/pool.length*100).toFixed(1)+'%' : '0%';
+  document.getElementById('prog-label').textContent = `${seen} of ${pool.length} explored`;
+}
+
+document.getElementById('filters').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.cat;
+  updatePoolSize();
+});
+
+document.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA','BUTTON'].includes(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); generate(); }
+  if (e.code === 'KeyS') saveItem();
+  if (e.code === 'KeyC') copyItem();
+  if (e.code === 'KeyT') setMode(currentMode === 'topic' ? 'question' : 'topic');
+});
+
+window.addEventListener('load', () => { repositionSlider(); updatePoolSize(); });
+window.addEventListener('resize', repositionSlider);
+</script>
+</body>
+</html>
